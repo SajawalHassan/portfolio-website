@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+This is a [Next.js](https://nextjs.org) portfolio website.
 
 ## Getting Started
 
-First, run the development server:
+Install dependencies and run the development server:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to view the site.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables (Google Drive content)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Essays, poems, and quotes are sourced from Google Drive and are **server-rendered** (for SEO/GEO). The Drive credentials must be configured in **every environment that can build or server-render/regenerate** the app:
 
-## Learn More
+- Local development (`.env.local`)
+- CI/build environment
+- Production runtime
+- Preview deployments (if they render these pages)
+- Any ISR/revalidation runtime
 
-To learn more about Next.js, take a look at the following resources:
+Required variables (see `env.local.template`):
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+GOOGLE_SERVICE_ACCOUNT_EMAIL=
+GOOGLE_PRIVATE_KEY=            # private key with escaped \n newlines
+GOOGLE_DRIVE_FOLDER_ID=        # folder containing the "QUOTES" Google Doc
+GOOGLE_DRIVE_POEMS_FILEID=     # Google Doc ID for poems
+GOOGLE_DRIVE_ESSAYS_FOLDER_ID= # folder containing essay Google Docs
+RESEND_API_KEY=                # contact form email delivery
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The app validates required Drive env vars early and fails with a clear error when they are missing. It does **not** silently fall back to empty content.
 
-## Deploy on Vercel
+## Content loading/caching behavior
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `lib/portfolio-data.ts` is the single shared portfolio content loader.
+- It uses React `cache()` for per-request deduplication and Next.js `unstable_cache()` for cross-request data caching/revalidation (with tags).
+- On Drive/API failures, it falls back to the committed snapshot `lib/portfolio-snapshot.json` to avoid publishing empty content.
+- If Drive is unavailable and no valid snapshot exists, the load fails intentionally (no empty successful pages).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Refresh the snapshot when content changes (with env vars configured):
+
+```bash
+pnpm run portfolio:snapshot
+```
+
+## Build / lint
+
+```bash
+pnpm lint
+pnpm build
+```

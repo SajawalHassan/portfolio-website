@@ -1,6 +1,6 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
-import { forwardRef, Fragment, memo, useDeferredValue, useMemo, useState } from "react";
+import { Fragment, forwardRef, memo, useDeferredValue, useMemo, useState } from "react";
 import Breadcrumb from "@/components/ui/breadcrumb";
 import HandwrittenHeading from "@/components/ui/handwritten-heading";
 import { Heading1, HeadingSubText } from "@/components/ui/headings";
@@ -8,7 +8,8 @@ import TextField from "@/components/ui/text-field";
 import { PageTransition } from "@/components/page-transition";
 import SearchIcon from "@/public/assets/icons/search.svg";
 import { container, containerUndelayed, item } from "@/lib/global-anim-variants";
-import { poemType, useEverythingState } from "@/store/store";
+import { useEverythingState } from "@/store/store";
+import type { Poem } from "@/lib/portfolio-data";
 import { PoemBox } from "@/components/ui/poem-box";
 import Image from "next/image";
 import PlanetImage from "@/public/assets/icons/planet-1.svg";
@@ -43,7 +44,7 @@ const PoemItem = memo(
   }),
 );
 
-const PoemList = memo(function PoemList({ items }: { items: { poem: poemType; id: number }[] }) {
+const PoemList = memo(function PoemList({ items }: { items: { poem: Poem; id: number }[] }) {
   return (
     <motion.div
       variants={listContainer}
@@ -58,7 +59,7 @@ const PoemList = memo(function PoemList({ items }: { items: { poem: poemType; id
   );
 });
 
-export function PoemsContainer() {
+export function PoemsContainer({ poems }: { poems: Poem[] }) {
   const [showLoading, setShowLoading] = useState(false);
   const [query, setQuery] = useState("");
   const everythingState = useEverythingState();
@@ -67,10 +68,10 @@ export function PoemsContainer() {
 
   const filteredPoems = useMemo(() => {
     const q = deferredQuery.trim().toLowerCase();
-    const all = everythingState.poems.map((poem, id) => ({ poem, id }));
+    const all = poems.map((poem, id) => ({ poem, id }));
     if (!q) return all;
     return all.filter(({ poem }) => poem.title.toLowerCase().includes(q));
-  }, [everythingState.poems, deferredQuery]);
+  }, [poems, deferredQuery]);
 
   if (showLoading) return <PageTransition href={everythingState.transitionLink} />;
 
@@ -112,7 +113,7 @@ export function PoemsContainer() {
             />
           </motion.div>
 
-          {everythingState.poems.length > 0 && (
+          {poems.length > 0 && (
             <Fragment>
               <PoemList items={filteredPoems} />
               {filteredPoems.length === 0 && (

@@ -1,6 +1,6 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
-import { forwardRef, Fragment, memo, useDeferredValue, useMemo, useState } from "react";
+import { Fragment, forwardRef, memo, useDeferredValue, useMemo, useState } from "react";
 import Breadcrumb from "@/components/ui/breadcrumb";
 import HandwrittenHeading from "@/components/ui/handwritten-heading";
 import { Heading1, HeadingSubText } from "@/components/ui/headings";
@@ -8,7 +8,8 @@ import TextField from "@/components/ui/text-field";
 import { PageTransition } from "@/components/page-transition";
 import SearchIcon from "@/public/assets/icons/search.svg";
 import { container, containerUndelayed, item } from "@/lib/global-anim-variants";
-import { EssayType, useEverythingState } from "@/store/store";
+import { useEverythingState } from "@/store/store";
+import type { Essay } from "@/lib/portfolio-data";
 import Image from "next/image";
 import PlanetImage from "@/public/assets/icons/planet-1.svg";
 import { RowItem } from "@/components/ui/row-item";
@@ -28,7 +29,7 @@ const removeExit = { opacity: 0, scale: 0.9, transition: { duration: 0.15 } };
 const layoutTransition = { layout: { duration: 0.25, ease: "easeOut" } } as const;
 
 const EssayItem = memo(
-  forwardRef<HTMLDivElement, EssayType & { index: number }>(function EssayItem(props, ref) {
+  forwardRef<HTMLDivElement, Essay & { index: number }>(function EssayItem(props, ref) {
     const isLgScreen = useMediaQuery("(min-width: 1280px)");
 
     return (
@@ -54,7 +55,7 @@ const EssayItem = memo(
   }),
 );
 
-const EssayList = memo(function EssayList({ items }: { items: { essay: EssayType; id: number }[] }) {
+const EssayList = memo(function EssayList({ items }: { items: { essay: Essay; id: number }[] }) {
   return (
     <motion.div variants={listContainer} className="relative grid grid-cols-1 xl:grid-cols-2 gap-x-10 gap-y-2">
       <AnimatePresence mode="popLayout">
@@ -64,7 +65,7 @@ const EssayList = memo(function EssayList({ items }: { items: { essay: EssayType
             title={essay.title}
             badgeText={essay.badgeText}
             body={essay.body}
-            date={essay.body}
+            date={essay.date}
             index={index}
           />
         ))}
@@ -73,7 +74,7 @@ const EssayList = memo(function EssayList({ items }: { items: { essay: EssayType
   );
 });
 
-export function EssaysContainer() {
+export function EssaysContainer({ essays }: { essays: Essay[] }) {
   const [showLoading, setShowLoading] = useState(false);
   const [query, setQuery] = useState("");
   const everythingState = useEverythingState();
@@ -82,10 +83,10 @@ export function EssaysContainer() {
 
   const filteredEssays = useMemo(() => {
     const q = deferredQuery.trim().toLowerCase();
-    const all = everythingState.essays.map((essay, id) => ({ essay, id }));
+    const all = essays.map((essay, id) => ({ essay, id }));
     if (!q) return all;
     return all.filter(({ essay }) => essay.title.toLowerCase().includes(q));
-  }, [everythingState.essays, deferredQuery]);
+  }, [essays, deferredQuery]);
 
   if (showLoading) return <PageTransition href={everythingState.transitionLink} />;
 
@@ -127,7 +128,7 @@ export function EssaysContainer() {
             />
           </motion.div>
 
-          {everythingState.essays.length > 0 && (
+          {essays.length > 0 && (
             <Fragment>
               <EssayList items={filteredEssays} />
               {filteredEssays.length === 0 && (

@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Caveat, Francois_One, Inter, Lora } from "next/font/google";
 import "./globals.css";
 import { ModalsProvider } from "@/components/modals/modals-provider";
-import { PrententiousGibberishProvider } from "@/app/pretentious-gibberish/_components/pretentious-gibberish-provider";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
@@ -93,7 +92,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body className="min-h-full flex flex-col bg-bg">
         <ModalsProvider />
-        <PrententiousGibberishProvider>{children}</PrententiousGibberishProvider>
+        {children}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <Analytics />
         <SpeedInsights />

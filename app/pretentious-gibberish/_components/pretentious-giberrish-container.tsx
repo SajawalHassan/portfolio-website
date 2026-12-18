@@ -10,10 +10,9 @@ import { PageTransition } from "@/components/page-transition";
 import { container, containerUndelayed, item } from "@/lib/global-anim-variants";
 import { useEverythingState } from "@/store/store";
 import Breadcrumb from "@/components/ui/breadcrumb";
+import type { PortfolioContent } from "@/lib/portfolio-data";
 
-type Props = {};
-
-export const PretentiousGiberrishContainer = (props: Props) => {
+export const PretentiousGiberrishContainer = ({ essays, poems, quotes }: PortfolioContent) => {
   const [showLoading, setShowLoading] = useState(false);
   const everythingState = useEverythingState();
 
@@ -40,21 +39,21 @@ export const PretentiousGiberrishContainer = (props: Props) => {
           </motion.div>
 
           <motion.div variants={item} className="hidden xl:block w-full">
-            <Quotes />
+            <Quotes quotes={quotes} />
           </motion.div>
         </div>
 
         <motion.div variants={item}>
-          <BlogView />
+          <BlogView essays={essays} />
         </motion.div>
       </div>
 
       <div className="max-w-[1600px] mx-auto">
         <motion.div variants={item} className="xl:hidden">
-          <Quotes />
+          <Quotes quotes={quotes} />
         </motion.div>
         <motion.div variants={item}>
-          <Poems />
+          <Poems poems={poems} />
         </motion.div>
         <motion.div variants={item}>
           <Novels />

@@ -1,6 +1,8 @@
-import { EssayType as EssayType, poemType as PoemType } from "@/store/store";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+
+export type PoemType = { title: string; body: string; date: string };
+export type EssayType = { title: string; badgeText: string; body: string; date: string };
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -8,9 +10,12 @@ export function cn(...inputs: ClassValue[]) {
 
 const unescapeMd = (s: string) => s.replace(/\\(.)/g, "$1");
 
+function normalizeNewlines(value: string): string {
+  return value.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+}
+
 export function parsePoemsMarkdown(md: string): PoemType[] {
-  const chunks = md
-    .replace(/\r\n/g, "\n")
+  const chunks = normalizeNewlines(md)
     .split(/^(?=# )/m)
     .filter((c) => c.startsWith("# "));
 
@@ -44,8 +49,8 @@ const GENRE_RE = labelRegex("Genre");
 const DATE_RE = labelRegex("Date");
 
 export function parsePost(raw: string): EssayType {
-  // Turn literal "\n" / "\r\n" text into real newlines, and normalize CRLF
-  const text = raw.replace(/\\r\\n|\\n/g, "\n").replace(/\r\n/g, "\n");
+  // Turn literal "\n" / "\r\n" text into real newlines, and normalize CRLF/CR
+  const text = raw.replace(/\\r\\n|\\n/g, "\n").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
 
   let title = "";
   let genre = "";
@@ -93,7 +98,9 @@ export function parsePosts(rawPosts: string[]): EssayType[] {
 }
 
 export function getSubtext(text: string, maxLength = 130): string {
-  return text.slice(0, maxLength) + "...";
+  const normalized = text.replace(/\s+/g, " ").trim();
+  if (normalized.length <= maxLength) return normalized;
+  return normalized.slice(0, maxLength).trimEnd() + "...";
 }
 
 export function convertTextToUrl(text: string): string {

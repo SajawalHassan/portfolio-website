@@ -1,6 +1,8 @@
-import { getFolder } from "@/lib/google-drive";
+import { getPortfolioContent } from "@/lib/portfolio-data";
 import { convertTextToUrl } from "@/lib/helper";
 import type { MetadataRoute } from "next";
+
+export const revalidate = 3600;
 
 const baseUrl = "https://sajawalhassan.vercel.app";
 
@@ -20,16 +22,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/pretentious-gibberish/quotes",
   ];
 
-  const essaysFolderId = process.env.GOOGLE_DRIVE_ESSAYS_FOLDER_ID || "";
-  const essays = await getFolder(essaysFolderId, "markdown");
+  const { essays } = await getPortfolioContent();
 
   return [
     ...staticRoutes.map((route) => ({
       url: `${baseUrl}${route}`,
     })),
-    ...essays.map((essay) => ({
-      url: `${baseUrl}/pretentious-gibberish/essays/${convertTextToUrl(essay.title as string)}`,
-      lastModified: new Date(essay.lastModified as string),
-    })),
+    ...essays
+      .filter((essay) => essay.title)
+      .map((essay) => ({
+        url: `${baseUrl}/pretentious-gibberish/essays/${convertTextToUrl(essay.title)}`,
+        // Essay source currently does not expose a reliable modified timestamp; use build/revalidation time.
+        lastModified: new Date(),
+      })),
   ];
 }

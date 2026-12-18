@@ -1,6 +1,6 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
-import { forwardRef, memo, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { forwardRef, memo, useDeferredValue, useMemo, useState } from "react";
 import Breadcrumb from "@/components/ui/breadcrumb";
 import HandwrittenHeading from "@/components/ui/handwritten-heading";
 import { Heading1, HeadingSubText } from "@/components/ui/headings";
@@ -50,17 +50,11 @@ const QuoteList = memo(function QuoteList({ quotes }: { quotes: string[] }) {
   );
 });
 
-function QuotesContainer() {
+function QuotesContainer({ quotes }: { quotes: string[] }) {
   const [showLoading, setShowLoading] = useState(false);
   const [query, setQuery] = useState("");
-  const [quotes, setQuotes] = useState<string[]>([]);
   const deferredQuery = useDeferredValue(query);
   const everythingState = useEverythingState();
-
-  useEffect(() => {
-    if (everythingState.quotes.length === 0) return;
-    setQuotes(everythingState.quotes);
-  }, [everythingState.quotes, quotes]);
 
   const filteredQuotes = useMemo(() => {
     const q = deferredQuery.trim().toLowerCase();
@@ -108,7 +102,7 @@ function QuotesContainer() {
         </motion.div>
 
         {quotes.length === 0 ? (
-          <motion.div variants={item}>loading...</motion.div>
+          <motion.div variants={item}>No quotes available.</motion.div>
         ) : (
           <>
             <QuoteList quotes={filteredQuotes} />
