@@ -90,6 +90,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="en"
       className={`${font_inter.variable} ${francois_font.variable} ${font_caveat.variable} ${font_lora.variable} h-full antialiased`}
     >
+      <head>
+        <meta name="google-site-verification" content="wUEAbLRatRfVRa_hF3MwpxSmIzUC5uJ6oPWuV6YPQcE" />
+      </head>
       <body className="min-h-full flex flex-col bg-bg">
         <ModalsProvider />
         {children}
