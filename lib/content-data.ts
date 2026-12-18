@@ -282,6 +282,46 @@ export const randomProjects: projectType[] = [
   },
 ];
 
+export type SpotlightProjectPick = {
+  category: "web" | "linux" | "data-science" | "random";
+  title: string;
+};
+
+export type SpotlightSelection = { mode: "latest"; count: number };
+
+export const spotlightConfig = {
+  projects: [
+    { category: "web", title: "A clone of Reddit (of the old UI)" },
+    { category: "linux", title: "My arch linux dotfiles" },
+  ] satisfies SpotlightProjectPick[],
+  essays: { mode: "latest", count: 2 } satisfies SpotlightSelection,
+  poems: { mode: "latest", count: 2 } satisfies SpotlightSelection,
+  quotes: { mode: "latest", count: 4 } satisfies SpotlightSelection,
+};
+
+const spotlightProjectGroups = {
+  web: webProjects,
+  linux: linuxProjects,
+  "data-science": datascienceProjects,
+  random: randomProjects,
+} as const;
+
+export function getSpotlightProjects(picks: SpotlightProjectPick[] = spotlightConfig.projects): projectType[] {
+  return picks.flatMap((pick) => {
+    const project = spotlightProjectGroups[pick.category].find((p) => p.title === pick.title);
+    if (!project) {
+      console.warn(`[spotlight] Missing project "${pick.title}" in category "${pick.category}"`);
+      return [];
+    }
+    return [project];
+  });
+}
+
+export function pickSpotlightItems<T>(items: T[], selection: SpotlightSelection): T[] {
+  if (selection.mode === "latest") return items.slice(0, Math.max(0, selection.count));
+  return items;
+}
+
 import YWS from "@/public/assets/yws.jpg";
 import Instagram from "@/public/assets/icons/instagram.svg";
 
